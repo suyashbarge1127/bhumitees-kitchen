@@ -204,7 +204,7 @@ body.reading main{max-width:1170px;padding:8px 4% 100px}
 <button type="button" class="close" aria-label="Close" onclick="this.closest('dialog').close()">×</button>
 <select class="language notranslate" translate="no" aria-label="Language / भाषा"><option lang="mr" value="mr">मराठी</option><option lang="en" value="en">English</option></select><div class="crest" aria-hidden="true"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18C0 5 15 7 21 3c0 13-5 19-15 15ZM3 22l12-11"/></svg><i></i></div>
 <h2 id="orderTitle">Freshly made for you</h2>
-<p id="orderDetails"><strong>We prepare each dish fresh, without preservatives. Check each dish for its preparation time. For mixed orders, allow time for the longest dish. Menu prices show the total for a single selection. Extra portions and other dishes use the add-on rate. Packing is included. Confirm the delivery fee on WhatsApp.</strong></p>
+<p id="orderDetails"><strong>We prepare each dish fresh, without preservatives. Check each dish for its preparation time. For mixed orders, allow time for the longest dish. Menu prices include packing for one order. Check your cart for the combined total. Confirm the delivery fee on WhatsApp.</strong></p>
 <span class="contactLabel">Contact</span>
 <a class="wa notranslate" translate="no" href="https://api.whatsapp.com/send?phone=919821491019" aria-label="Message Bhumitee Barge on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.1 17.1A9.45 9.45 0 1 1 7.2 20L2 21.6Z"/><path fill="currentColor" stroke="none" d="M8 6.8q.9-.3 1.3.5l1 2.2c.2.5-.3 1-1 1.7q1.1 2.3 3.8 3.5l1.2-1.4q.3-.3.8-.1l2.3 1.1c.8.4.1 2.1-.6 2.6-2.7 2.1-9.5-2.9-10.2-6.8Q6.3 8 8 6.8Z"/></svg>Bhumitee Barge</a>
 <button class="browse" onclick="this.closest('dialog').close();document.getElementById('menu').scrollIntoView()">Browse the menu ↓</button>
@@ -265,7 +265,8 @@ let cart={},active=0;try{cart=JSON.parse(localStorage.bkCart||'{}')}catch{}
 for(const i of Object.keys(cart)){
  if(!enNames[i]||!Number.isSafeInteger(cart[i])||cart[i]<1||cart[i]>99999999)delete cart[i]
 }
-if(cart[14]<6)delete cart[14]
+function minimumQty(i){return [0,14].includes(Number(i))?6:1}
+for(const i of Object.keys(cart))if(cart[i]<minimumQty(i))delete cart[i]
 try{localStorage.bkCart=JSON.stringify(cart)}catch{}
 const $=id=>document.getElementById(id)
 const mrNames=['सुकामेवा लाडू','गुलाबजाम','चकली','शेव','मेथी लाडू','कोथिंबीर वडी','अळूवडी','आंबोळी आणि चटणी','आप्पे आणि चटणी','इडली आणि चटणी','साबुदाणा खिचडी','मसाला सँडविच','साधा डोसा आणि चटणी','पुरणपोळी','मोदक','चपाती','छोले भाजी आणि पुरी','सुरण मसाला फ्राय','बटाटा भाजी आणि पुरी','कांदा गोल भजी','साबुदाणा वडा','पोहे','उपमा','शेवयांची खीर','तांदळाची खीर','बटाटा पराठा','खिचडी भात','वरण भात पापड लोणचं']
@@ -278,7 +279,7 @@ const translations={
 '▶ Play intro':'▶ व्हिडिओ पाहा','Preparation times':'तयारीचा वेळ',
 'Made fresh, no preservatives':'ताजे पदार्थ, संरक्षकांशिवाय','Bhumitee Barge':'भूमिती बर्गे',
 'Freshly made for you':'तुमच्यासाठी ताजे, घरगुती पदार्थ',
-'We prepare each dish fresh, without preservatives. Check each dish for its preparation time. For mixed orders, allow time for the longest dish. Menu prices show the total for a single selection. Extra portions and other dishes use the add-on rate. Packing is included. Confirm the delivery fee on WhatsApp.':'आम्ही प्रत्येक पदार्थ ताजा बनवतो. कोणतेही कृत्रिम संरक्षक वापरत नाही. प्रत्येक पदार्थासाठी लागणारा वेळ पाहा. एकापेक्षा जास्त पदार्थांसाठी सर्वात जास्त वेळ गृहीत धरा. एकाच पदार्थाची ऑर्डर दिल्यास मेनूमधील पहिली किंमत लागू होते. इतर पदार्थ व जास्त नगांसाठी अतिरिक्त दर लागू होतो. पॅकिंग समाविष्ट आहे. वितरण शुल्क व्हॉट्सॲपवर निश्चित करा.',
+'We prepare each dish fresh, without preservatives. Check each dish for its preparation time. For mixed orders, allow time for the longest dish. Menu prices include packing for one order. Check your cart for the combined total. Confirm the delivery fee on WhatsApp.':'आम्ही प्रत्येक पदार्थ ताजा बनवतो. कोणतेही कृत्रिम संरक्षक वापरत नाही. प्रत्येक पदार्थासाठी लागणारा वेळ पाहा. एकापेक्षा जास्त पदार्थांसाठी सर्वात जास्त वेळ गृहीत धरा. दाखवलेल्या किमतीत पॅकिंग समाविष्ट आहे. संपूर्ण ऑर्डरची किंमत कार्टमध्ये पाहा. वितरण शुल्क व्हॉट्सॲपवर निश्चित करा.',
 'Contact':'संपर्क','Browse the menu ↓':'पदार्थ पाहा ↓','Our Homemade Specialties':'आमचे खास घरगुती पदार्थ',
 'For us, the taste of home is the crunch of chakli with afternoon chai, soft amboli with a spoonful of chutney, and a box of ladus passed around the family.':'आमच्यासाठी घरची चव म्हणजे दुपारच्या चहासोबत कुरकुरीत चकली, चटणीसोबत लुसलुशीत आंबोळी आणि सगळ्यांनी मिळून खाल्लेले डब्यातले लाडू.',
 'Bhumitee’s Kitchen brings those Maharashtrian favourites together with the breakfast dishes and snacks we love to make at home.':'भूमितीज किचनमध्ये या लाडक्या महाराष्ट्रीय पदार्थांसोबत आम्ही घरी आवडीने बनवतो ते नाश्त्याचे आणि फराळाचे पदार्थही मिळतात.',
@@ -818,21 +819,19 @@ function searchMenu(){
  $('searchBox').hidden=false;$('menu').scrollIntoView();$('query').focus({preventScroll:true})}
 function resetSearch(){$('query').value='';$('searchBox').hidden=true;render()}
 $('query').oninput=render
-function update(i,d){const min=Number(i)===14?6:1;cart[i]=Math.min(99999999,cart[i]?cart[i]+d:d>0?min:0);if(cart[i]<min)delete cart[i];try{localStorage.bkCart=JSON.stringify(cart)}catch{};render()}
-function step(i){return `<div class="step">${cart[i]?'<button aria-label="'+(mr?"कमी करा ":"Decrease ")+names[i]+'" onclick="update('+i+',-1)">−</button>'+digits(cart[i]):''}<button aria-label="${mr?'वाढवा':'Add'} ${names[i]}" onclick="update(${i},1)">${cart[i]?'+':Number(i)===14?t('Add 6','६ जोडा'):t('Add +','जोडा +')}</button></div>`}
+function update(i,d){const min=minimumQty(i);cart[i]=Math.min(99999999,cart[i]?cart[i]+d:d>0?min:0);if(cart[i]<min)delete cart[i];try{localStorage.bkCart=JSON.stringify(cart)}catch{};render()}
+function step(i){return `<div class="step">${cart[i]?'<button aria-label="'+(mr?"कमी करा ":"Decrease ")+names[i]+'" onclick="update('+i+',-1)">−</button>'+digits(cart[i]):''}<button aria-label="${mr?'वाढवा':'Add'} ${names[i]}" onclick="update(${i},1)">${cart[i]?'+':minimumQty(i)===6?t('Add 6','६ जोडा'):t('Add +','जोडा +')}</button></div>`}
 function dishLabel(i){
- const modak=Number(i)===14,base=parseInt(settings.prices[i],10)
- const start=inclusive(base*(modak?6:1))
- const first=modak?t('Min. 6 · ','किमान ६ नग · '):''
- const more=t('Add-on +₹','अतिरिक्त +₹')+digits(base)+(modak?t(' each',' प्रत्येकी'):'')
- return orderName(i,mr)+'<span class="rate">'+first+'₹'+digits(start)+'</span><span class="prep">'+more+'<br>'+leadText(minutes[i])+'</span>'
+ const min=minimumQty(i),base=parseInt(settings.prices[i],10)
+ const first=min===6?t('Min. 6 · ','किमान ६ नग · '):''
+ return orderName(i,mr)+'<span class="rate">'+first+'₹'+digits(inclusive(base*min))+'</span><span class="prep">'+leadText(minutes[i])+'</span>'
 }
 function render(){
  drawBook()
  Array.from($('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===active))
  $('grid').className=dish>=0?'single':''
  if(dish>=0){
-  const add=cart[dish]?step(dish):`<button class="green" onclick="update(${dish},1)">${dish===14?t('Add 6 to cart','६ मोदक जोडा'):t('Add to cart','कार्टमध्ये जोडा')}</button>`
+  const add=cart[dish]?step(dish):`<button class="green" onclick="update(${dish},1)">${minimumQty(dish)===6?t('Add 6 to cart','६ नग जोडा'):t('Add to cart','कार्टमध्ये जोडा')}</button>`
   $('grid').innerHTML=`<article><div><img data-item="${dish}" src="${photos[dish]}" alt="${names[dish]}"></div><div class="desc"><div><small>${categories[groups[dish][0]]}</small>${dishLabel(dish)}</div>${cart[dish]?add:''}</div>${cart[dish]?'':add}</article>`
  }else if(bookPage){$('grid').innerHTML=''}else if(!checkout){
  const list=order.filter(i=>(!active||groups[i].includes(active))&&[enNames[i],mrNames[i]].some(label=>label.toLowerCase().replace(/\s+/g,'').includes($('query').value.toLowerCase().replace(/\s+/g,''))))
