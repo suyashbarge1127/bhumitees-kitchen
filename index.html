@@ -235,7 +235,7 @@ body.reading main{max-width:1170px;padding:8px 4% 100px}
 </div></fieldset>
 </div>
 <p id="scheduleHint"></p>
-<p id="checkoutError" role="alert"></p>
+<p id="saveNotice"></p><p id="checkoutError" role="alert"></p>
 <button type="button" id="makeCard"></button><a class="green" href="https://wa.me/919821491019" id="sendOrder" rel="noreferrer"></a>
 <button type="submit" hidden></button>
 <div id="waHelp"><a id="externalOrder" href="https://wa.me/919821491019" target="_blank" rel="noopener noreferrer"></a></div>
@@ -520,6 +520,7 @@ function fillCheckout(keys){
  summaryTitle:['Your order','तुमची ऑर्डर'],editCart:['Edit cart','कार्टमध्ये बदल करा'],deliveryTitle:['Delivery details','वितरणाचा तपशील'],
  nameText:['Name','नाव'],phoneText:['Contact number','संपर्क क्रमांक'],addressText:['Delivery address','वितरणाचा पूर्ण पत्ता'],
  dateText:['Delivery date','वितरणाची तारीख'],timeText:['Delivery time','वितरणाची वेळ'],
+ saveNotice:kitchenEndpoint.startsWith('https://')?['Tapping the WhatsApp button saves your contact, address and order details for this enquiry. Send the message in WhatsApp to continue.','व्हॉट्सॲप बटण दाबल्यावर चौकशीसाठी तुमचे नाव, फोन नंबर, पत्ता व ऑर्डरचा तपशील जतन केला जाईल. पुढे जाण्यासाठी व्हॉट्सॲपवर संदेश पाठवा.']:['',''],
  scheduleHint:[schedule(),schedule()],
  makeCard:['Preview order card','ऑर्डर कार्ड पाहा'],cardTitle:['Order card','ऑर्डर कार्ड'],cardShare:['Share image','चित्र शेअर करा'],cardSave:['Save PNG','चित्र जतन करा'],
  sendOrder:['Send Enquiry on WhatsApp','व्हॉट्सॲपवर चौकशी पाठवा'],
@@ -531,6 +532,8 @@ function fillCheckout(keys){
  $('deliveryDate').min=istDate(Date.now()+lead())
  $('summary').innerHTML=keys.map(i=>`<div><span>${orderName(i,mr)}</span><b>× ${digits(cart[i])}</b></div>`).join('')+fees().map(([name,value])=>`<div><span>${name}</span><b>${value}</b></div>`).join('')
 }
+const kitchenEndpoint='https://script.google.com/macros/s/AKfycbzKNhwQ0p5Jdkuq6BwB1RG4bW-Ei8RrK-z_7O4bFQMKr4rKGrNWcJxzuX9aQIQYG01GGg/exec'
+let enquiryKey='',pendingEnquiry
 function enquiry(quiet=false){
  const keys=Object.keys(cart)
  const get=id=>$(id).value.trim()
@@ -550,10 +553,20 @@ function enquiry(quiet=false){
  const bold=value=>'*'+value+'*'
  const clean=value=>value.replace(/\s+/g,' ').trim()
  const money=value=>'₹'+digits(value)
+ const details={name,address,phone:phone.replace(/[\s()-]/g,''),date,time,items:keys.map(i=>[Number(i),cart[i]]),amount:inclusive(subtotal())}
+ const key=JSON.stringify(details)
+ if(key!==enquiryKey){
+  const random=new Uint8Array(8)
+  if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(random)
+  else for(let j=0;j<8;j++)random[j]=Math.floor(Math.random()*256)
+  pendingEnquiry={...details,id:'BK-'+Array.from(random,v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}
+  enquiryKey=key
+ }
  const heading=bold(t('Bhumitee’s Kitchen','भूमितीज किचन'))
  const link=orderLink()
  const lines=[
   heading,
+  ...(kitchenEndpoint.startsWith('https://')?[pendingEnquiry.id]:[]),
   bold(t('View order card','ऑर्डर कार्ड पाहा')),
   link,'',
   bold(t('Order enquiry','ऑर्डरची चौकशी')),
@@ -799,6 +812,9 @@ $('sendOrder').onclick=e=>{
  const message=enquiry()
  if(!message){e.preventDefault();resetWhatsApp();return}
  setOrderLinks(message)
+ if(kitchenEndpoint.startsWith('https://'))try{
+  fetch(kitchenEndpoint,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,body:JSON.stringify(pendingEnquiry)}).catch(()=>{})
+ }catch{}
 }
 $('externalOrder').onclick=$('sendOrder').onclick
 function readCategory(){return Math.max(0,routes.indexOf(location.hash.slice(1)))}
