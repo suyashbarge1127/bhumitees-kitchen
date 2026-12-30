@@ -371,7 +371,7 @@ function lead(){return Math.max(0,...Object.keys(cart).map(i=>minutes[i]||0))*60
 function schedule(){
  const early=new Date(Math.ceil((Date.now()+lead())/60000)*60000)
  const stamp=early.toLocaleString(mr?'mr-IN':'en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'Asia/Kolkata'})
- return (lead()?t('Earliest request · ','सर्वात लवकर · ')+stamp+' IST. ':'')+t('Confirm delivery time on WhatsApp.','वितरणाची वेळ व्हॉट्सॲपवर निश्चित करा.')
+ return (lead()?t('Earliest request · ','सर्वात लवकर · ')+stamp+'. ':'')+t('Confirm delivery time on WhatsApp.','वितरणाची वेळ व्हॉट्सॲपवर निश्चित करा.')
 }
 
 let bookPage=0
